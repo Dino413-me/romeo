@@ -1,131 +1,106 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Romeo & Juliet Study Pro</title>
-
 <style>
-
-body{
-    background:#0f172a;
-    color:white;
-    font-family:Arial, sans-serif;
-    text-align:center;
-    padding:20px;
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  background: #101827;
+  color: #f3f4f6;
 }
-
-.container{
-    max-width:1100px;
-    margin:auto;
-    background:#111827;
-    padding:25px;
-    border-radius:20px;
+.container { max-width: 850px; margin: auto; }
+h1 { text-align: center; color: #facc15; }
+.subtitle { text-align: center; color: #9ca3af; }
+.stats {
+  display: flex; justify-content: space-around;
+  background: #1e293b; padding: 15px;
+  border-radius: 12px; margin: 20px 0;
 }
-
-button{
-    background:#4f46e5;
-    color:white;
-    border:none;
-    padding:12px 20px;
-    margin:8px;
-    border-radius:10px;
-    cursor:pointer;
-    font-size:16px;
+.stat { text-align: center; }
+.stat strong { display: block; font-size: 22px; color: #facc15; }
+.modes {
+  display: flex; gap: 8px; flex-wrap: wrap;
+  justify-content: center; margin-bottom: 20px;
 }
-
-button:hover{
-    opacity:0.9;
+button {
+  background: #334155; color: white; border: 0;
+  padding: 12px 16px; border-radius: 9px;
+  cursor: pointer; font-size: 15px;
 }
-
-input{
-    padding:12px;
-    width:80%;
-    border:none;
-    border-radius:10px;
-    font-size:16px;
+button:hover { background: #475569; }
+button.active { background: #ca8a04; color: #111827; }
+.primary { background: #eab308; color: #111827; font-weight: bold; }
+.panel {
+  background: #1e293b; border-radius: 14px;
+  padding: 20px; margin-top: 15px;
 }
-
-.line{
-    background:#1f2937;
-    padding:12px;
-    margin:10px 0;
-    border-radius:10px;
-    cursor:grab;
+.hidden { display: none; }
+.progress {
+  height: 9px; background: #334155;
+  border-radius: 20px; overflow: hidden; margin: 15px 0;
 }
-
-.choiceBtn{
-    display:block;
-    width:80%;
-    margin:10px auto;
+.progress div { height: 100%; background: #eab308; width: 0%; }
+textarea, input {
+  width: 100%; padding: 13px; border-radius: 8px;
+  border: 1px solid #64748b; background: #0f172a;
+  color: white; font-size: 16px; margin: 8px 0;
 }
-
-#result{
-    margin-top:20px;
-    font-size:22px;
-    font-weight:bold;
+textarea { min-height: 70px; resize: vertical; }
+.line-card {
+  background: #334155; padding: 13px;
+  border-radius: 9px; margin: 8px 0;
 }
-
-#scoreBoard{
-    margin-top:15px;
-    font-size:18px;
+.sort-item {
+  background: #334155; padding: 14px;
+  margin: 8px 0; border-radius: 9px;
+  cursor: grab; user-select: none;
 }
-
-.correct{
-    color:#22c55e;
+.sort-item.selected { outline: 2px solid #eab308; }
+.result {
+  padding: 14px; border-radius: 9px;
+  margin: 12px 0; background: #334155;
 }
-
-.wrong{
-    color:#ef4444;
+.correct { background: #14532d; }
+.wrong { background: #7f1d1d; }
+.review-line {
+  padding: 14px; margin: 8px 0;
+  border-radius: 9px; background: #334155;
+  cursor: pointer;
 }
-
-.progress{
-    width:100%;
-    height:20px;
-    background:#1f2937;
-    border-radius:10px;
-    overflow:hidden;
-    margin-top:20px;
-}
-
-.progressFill{
-    height:100%;
-    width:0%;
-    background:#22c55e;
-}
-
+.review-line.marked { background: #166534; }
+.review-line small { display: block; color: #bbf7d0; margin-top: 5px; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 </style>
 </head>
 <body>
-
 <div class="container">
-
 <h1>Romeo & Juliet Study Pro</h1>
+<p class="subtitle">Master the Prologue</p>
 
-<button onclick="startOrdering()">Order Lines</button>
-<button onclick="startTyping()">Type Entire Line</button>
-<button onclick="startFillBlank()">Fill Blank</button>
-<button onclick="startMultipleChoice()">Multiple Choice</button>
-<button onclick="startLightning()">Lightning Mode</button>
-
-<div id="scoreBoard">
-Score: <span id="score">0</span> |
-Streak: <span id="streak">0</span>
+<div class="stats">
+  <div class="stat">Score<strong id="score">0</strong></div>
+  <div class="stat">Streak<strong id="streak">0</strong></div>
+  <div class="stat">Completed<strong id="completed">0</strong></div>
 </div>
 
-<div class="progress">
-<div class="progressFill" id="progressFill"></div>
+<div class="modes">
+  <button class="active" onclick="setMode('sort',this)">Sort Lines</button>
+  <button onclick="setMode('full',this)">Full Poem</button>
+  <button onclick="setMode('single',this)">Single Line</button>
 </div>
 
-<div id="game"></div>
-<div id="result"></div>
-
+<div class="progress"><div id="progressBar"></div></div>
+<div id="app" class="panel"></div>
 </div>
 
 <script>
-
 const lines = [
-
 "Two households both alike in dignity",
 "In fair Verona where we lay our scene",
 "From ancient grudge break to new mutiny",
@@ -133,530 +108,258 @@ const lines = [
 "From forth the fatal loins of these two foes",
 "A pair of star crossed lovers take their life",
 "Whose misadventured piteous overthrows",
-"Doth with their death bury their parents strife",
+"Do with their death bury their parents strife",
 "The fearful passage of their death marked love",
 "And the continuance of their parents rage",
-"Which but their childrens end naught could remove",
+"Which but their childrens end nought could remove",
 "Is now the two hours traffic of our stage",
 "The which if you with patient ears attend",
 "What here shall miss our toil shall strive to mend"
-
 ];
 
-const game = document.getElementById("game");
-const result = document.getElementById("result");
-
+let mode = "sort";
 let score = 0;
 let streak = 0;
 let completed = 0;
+let currentLine = 0;
+let selected = null;
+let sortOrder = [];
+let submitted = false;
+let marked = new Set();
+let fullAnswers = [];
 
-function updateScore(correct){
+const app = document.getElementById("app");
 
-    if(correct){
+function shuffle(array) {
+  const a = [...array];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
 
-        score++;
-        streak++;
+function normalize(s) {
+  return s.toLowerCase().replace(/[.,!?;:'"]/g, "")
+    .replace(/\s+/g, " ").trim();
+}
 
-    } else {
+function updateStats() {
+  document.getElementById("score").textContent = score;
+  document.getElementById("streak").textContent = streak;
+  document.getElementById("completed").textContent = completed;
+}
 
-        streak = 0;
-    }
+function updateProgress(value) {
+  document.getElementById("progressBar").style.width = value + "%";
+}
 
+function setMode(next, button) {
+  mode = next;
+  document.querySelectorAll(".modes button").forEach(b => b.classList.remove("active"));
+  button.classList.add("active");
+  resetMode();
+}
+
+function resetMode() {
+  currentLine = 0;
+  submitted = false;
+  marked = new Set();
+  fullAnswers = [];
+  if (mode === "sort") startSort();
+  if (mode === "full") startFull();
+  if (mode === "single") startSingle();
+}
+
+function startSort() {
+  sortOrder = shuffle(lines);
+  selected = null;
+  renderSort();
+}
+
+function renderSort() {
+  app.innerHTML = `
+    <h2>Sort the Lines</h2>
+    <p>Tap two lines to swap their positions until the poem is in the correct order.</p>
+    <div id="sortList"></div>
+    <div class="actions">
+      <button class="primary" onclick="checkSort()">Submit Order</button>
+      <button onclick="startSort()">Shuffle Again</button>
+    </div>
+    <div id="sortResult"></div>
+  `;
+  const list = document.getElementById("sortList");
+  sortOrder.forEach((line, i) => {
+    const div = document.createElement("div");
+    div.className = "sort-item" + (selected === i ? " selected" : "");
+    div.textContent = (i + 1) + ". " + line;
+    div.onclick = () => {
+      if (selected === null) selected = i;
+      else {
+        [sortOrder[selected], sortOrder[i]] = [sortOrder[i], sortOrder[selected]];
+        selected = null;
+      }
+      renderSort();
+    };
+    list.appendChild(div);
+  });
+}
+
+function checkSort() {
+  const correct = sortOrder.every((line, i) => line === lines[i]);
+  const result = document.getElementById("sortResult");
+  if (correct) {
+    result.className = "result correct";
+    result.textContent = "Perfect! All 14 lines are in the right order.";
+    score += 100;
+    streak++;
     completed++;
-
-    document.getElementById("score").innerText = score;
-    document.getElementById("streak").innerText = streak;
-
-    const percent =
-    Math.min((completed/20)*100,100);
-
-    document.getElementById("progressFill")
-    .style.width = percent + "%";
+    updateStats();
+    updateProgress(100);
+  } else {
+    const count = sortOrder.filter((line, i) => line === lines[i]).length;
+    result.className = "result wrong";
+    result.textContent = count + " of 14 lines are in the correct position. Keep sorting!";
+    streak = 0;
+    updateStats();
+    updateProgress(count / 14 * 100);
+  }
 }
 
-function shuffle(arr){
-
-    return arr.sort(() => Math.random() - 0.5);
+function startFull() {
+  submitted = false;
+  marked = new Set();
+  fullAnswers = [];
+  renderFull();
 }
 
-////////////////////////////////////////////////////
-// ORDER MODE
-////////////////////////////////////////////////////
-
-function startOrdering(){
-
-    result.innerHTML = "";
-
-    game.innerHTML =
-    "<h2>Put the lines in order</h2>";
-
-    let shuffled = [...lines];
-
-    shuffle(shuffled);
-
-    shuffled.forEach(line => {
-
-        const div = document.createElement("div");
-
-        div.className = "line";
-        div.draggable = true;
-        div.innerText = line;
-
-        div.addEventListener("dragstart", dragStart);
-        div.addEventListener("dragover", dragOver);
-        div.addEventListener("drop", drop);
-
-        game.appendChild(div);
+function renderFull() {
+  if (!submitted) {
+    app.innerHTML = `
+      <h2>Full Poem</h2>
+      <p>Type all 14 lines below. Then submit to review your work.</p>
+      <div id="fullInputs"></div>
+      <button class="primary" onclick="submitFull()">Submit Poem</button>
+    `;
+    const holder = document.getElementById("fullInputs");
+    lines.forEach((line, i) => {
+      const label = document.createElement("label");
+      label.textContent = "Line " + (i + 1);
+      const area = document.createElement("textarea");
+      area.placeholder = "Type line " + (i + 1) + "...";
+      area.value = fullAnswers[i] || "";
+      area.id = "full" + i;
+      holder.appendChild(label);
+      holder.appendChild(area);
     });
-
-    const btn = document.createElement("button");
-
-    btn.innerText = "Check";
-
-    btn.onclick = checkOrder;
-
-    game.appendChild(btn);
+  } else {
+    renderFullReview();
+  }
 }
 
-let dragged;
-
-function dragStart(){
-
-    dragged = this;
+function submitFull() {
+  fullAnswers = lines.map((_, i) => document.getElementById("full" + i).value);
+  submitted = true;
+  marked = new Set();
+  renderFullReview();
 }
 
-function dragOver(e){
-
-    e.preventDefault();
+function renderFullReview() {
+  const correctCount = marked.size;
+  const percent = Math.round(correctCount / 14 * 100);
+  app.innerHTML = `
+    <h2>Review Your Poem</h2>
+    <p>Tap each line you got right. Only the correct poem is shown below.</p>
+    <h3>${correctCount} / 14 marked correct — ${percent}%</h3>
+    <div class="progress"><div style="width:${percent}%"></div></div>
+    <div id="reviewLines"></div>
+    <div class="actions">
+      <button onclick="startFull()">Try Again</button>
+    </div>
+  `;
+  const holder = document.getElementById("reviewLines");
+  lines.forEach((line, i) => {
+    const div = document.createElement("div");
+    div.className = "review-line" + (marked.has(i) ? " marked" : "");
+    div.innerHTML = `<strong>Line ${i + 1}:</strong> ${escapeHtml(line)}
+      <small>${marked.has(i) ? "Marked correct ✓" : "Tap if you got this line right"}</small>`;
+    div.onclick = () => {
+      if (marked.has(i)) marked.delete(i);
+      else marked.add(i);
+      renderFullReview();
+    };
+    holder.appendChild(div);
+  });
+  if (marked.size === 14) {
+    score += 100;
+    completed++;
+    updateStats();
+  }
 }
 
-function drop(e){
-
-    e.preventDefault();
-
-    if(this !== dragged){
-
-        const all =
-        [...game.querySelectorAll(".line")];
-
-        const draggedIndex =
-        all.indexOf(dragged);
-
-        const targetIndex =
-        all.indexOf(this);
-
-        if(draggedIndex < targetIndex){
-
-            this.after(dragged);
-
-        } else {
-
-            this.before(dragged);
-        }
-    }
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  })[c]);
 }
 
-function checkOrder(){
-
-    const current =
-    [...game.querySelectorAll(".line")]
-    .map(div => div.innerText);
-
-    let correct = 0;
-
-    for(let i=0;i<lines.length;i++){
-
-        if(current[i] === lines[i]){
-
-            correct++;
-        }
-    }
-
-    result.innerHTML =
-    `You got ${correct}/${lines.length}`;
-
-    updateScore(correct === lines.length);
+function startSingle() {
+  currentLine = 0;
+  renderSingle();
 }
 
-////////////////////////////////////////////////////
-// TYPE ENTIRE LINE
-////////////////////////////////////////////////////
-
-let currentLine = "";
-
-function startTyping(){
-
-    result.innerHTML = "";
-
-    currentLine =
-    lines[Math.floor(Math.random()*lines.length)];
-
-    game.innerHTML = `
-
-    <h2>Memorize the line</h2>
-
-    <p style="font-size:30px;color:#60a5fa;">
-    ${currentLine}
-    </p>
-
-    <button onclick="hideLine()">
-    Hide Line
-    </button>
-
+function renderSingle() {
+  if (currentLine >= lines.length) {
+    app.innerHTML = `
+      <h2>Finished!</h2>
+      <p>You completed all 14 lines.</p>
+      <button class="primary" onclick="startSingle()">Start Again</button>
     `;
+    return;
+  }
+  app.innerHTML = `
+    <h2>Single Line</h2>
+    <p>Line ${currentLine + 1} of 14</p>
+    <h3>Memorize this line:</h3>
+    <div class="line-card">${lines[currentLine]}</div>
+    <button onclick="showSingleInput()">I'm Ready</button>
+    <div id="singleInput"></div>
+  `;
 }
 
-function hideLine(){
-
-    game.innerHTML = `
-
-    <h2>Type the full line</h2>
-
-    <input id="typingInput"
-    placeholder="Type the line">
-
-    <br><br>
-
-    <button onclick="checkTyping()">
-    Check
-    </button>
-
-    `;
+function showSingleInput() {
+  document.getElementById("singleInput").innerHTML = `
+    <p>Now type the line from memory:</p>
+    <textarea id="singleAnswer" placeholder="Type the line here..."></textarea>
+    <button class="primary" onclick="checkSingle()">Submit</button>
+    <div id="singleResult"></div>
+  `;
 }
 
-function checkTyping(){
-
-    const user =
-    document.getElementById("typingInput")
-    .value
-    .trim()
-    .toLowerCase();
-
-    if(user === currentLine.toLowerCase()){
-
-        result.innerHTML =
-        `<span class="correct">
-        Correct!
-        </span>`;
-
-        updateScore(true);
-
-    } else {
-
-        result.innerHTML =
-        `<span class="wrong">
-        Wrong!
-        </span>
-        <br><br>
-        ${currentLine}`;
-
-        updateScore(false);
-    }
+function checkSingle() {
+  const answer = document.getElementById("singleAnswer").value;
+  const result = document.getElementById("singleResult");
+  if (normalize(answer) === normalize(lines[currentLine])) {
+    result.className = "result correct";
+    result.textContent = "Correct! Great work.";
+    score += 10;
+    streak++;
+    completed++;
+    updateStats();
+    setTimeout(() => {
+      currentLine++;
+      renderSingle();
+      updateProgress(currentLine / 14 * 100);
+    }, 900);
+  } else {
+    result.className = "result wrong";
+    result.innerHTML = "Not quite. Try again.<br><br>Correct line: " + escapeHtml(lines[currentLine]);
+    streak = 0;
+    updateStats();
+  }
 }
 
-////////////////////////////////////////////////////
-// FILL BLANK
-////////////////////////////////////////////////////
-
-function startFillBlank(){
-
-    result.innerHTML = "";
-
-    const line =
-    lines[Math.floor(Math.random()*lines.length)];
-
-    const words = line.split(" ");
-
-    const blankIndexes = [];
-
-    const blanks =
-    Math.floor(Math.random()*3)+1;
-
-    while(blankIndexes.length < blanks){
-
-        const rand =
-        Math.floor(Math.random()*words.length);
-
-        if(!blankIndexes.includes(rand)){
-
-            blankIndexes.push(rand);
-        }
-    }
-
-    const answers = [];
-
-    blankIndexes.forEach(index => {
-
-        answers.push(words[index]);
-
-        words[index] = "_____";
-    });
-
-    game.innerHTML = `
-
-    <h2>Fill in the blanks</h2>
-
-    <p style="font-size:30px;">
-    ${words.join(" ")}
-    </p>
-
-    <input id="blankInput"
-    placeholder="Separate answers with commas">
-
-    <br><br>
-
-    <button onclick='checkBlank(${JSON.stringify(answers)})'>
-    Check
-    </button>
-
-    `;
-}
-
-function checkBlank(answers){
-
-    const user =
-    document.getElementById("blankInput")
-    .value
-    .toLowerCase()
-    .split(",")
-    .map(x => x.trim());
-
-    const correct =
-    JSON.stringify(user) ===
-    JSON.stringify(
-        answers.map(x => x.toLowerCase())
-    );
-
-    if(correct){
-
-        result.innerHTML =
-        `<span class="correct">
-        Correct!
-        </span>`;
-
-        updateScore(true);
-
-    } else {
-
-        result.innerHTML =
-        `<span class="wrong">
-        Wrong!
-        </span>
-        <br><br>
-        Correct:
-        ${answers.join(", ")}`;
-
-        updateScore(false);
-    }
-}
-
-////////////////////////////////////////////////////
-// MULTIPLE CHOICE
-////////////////////////////////////////////////////
-
-function startMultipleChoice(){
-
-    result.innerHTML = "";
-
-    const line =
-    lines[Math.floor(Math.random()*lines.length)];
-
-    const words = line.split(" ");
-
-    const blankIndex =
-    Math.floor(Math.random()*words.length);
-
-    const answer = words[blankIndex];
-
-    words[blankIndex] = "_____";
-
-    let choices = [answer];
-
-    while(choices.length < 4){
-
-        const randomLine =
-        lines[Math.floor(Math.random()*lines.length)];
-
-        const randomWords =
-        randomLine.split(" ");
-
-        const randomWord =
-        randomWords[
-            Math.floor(Math.random()*randomWords.length)
-        ];
-
-        if(!choices.includes(randomWord)){
-
-            choices.push(randomWord);
-        }
-    }
-
-    shuffle(choices);
-
-    game.innerHTML = `
-
-    <h2>Multiple Choice</h2>
-
-    <p style="font-size:30px;">
-    ${words.join(" ")}
-    </p>
-
-    `;
-
-    choices.forEach(choice => {
-
-        const btn =
-        document.createElement("button");
-
-        btn.className = "choiceBtn";
-
-        btn.innerText = choice;
-
-        btn.onclick = () => {
-
-            if(choice === answer){
-
-                result.innerHTML =
-                `<span class="correct">
-                Correct!
-                </span>`;
-
-                updateScore(true);
-
-            } else {
-
-                result.innerHTML =
-                `<span class="wrong">
-                Wrong!
-                </span>
-                <br><br>
-                Correct:
-                ${answer}`;
-
-                updateScore(false);
-            }
-        };
-
-        game.appendChild(btn);
-    });
-}
-
-////////////////////////////////////////////////////
-// LIGHTNING MODE
-////////////////////////////////////////////////////
-
-let timer;
-let timeLeft = 15;
-
-function startLightning(){
-
-    result.innerHTML = "";
-
-    timeLeft = 15;
-
-    currentLine =
-    lines[Math.floor(Math.random()*lines.length)];
-
-    game.innerHTML = `
-
-    <h2>Lightning Mode</h2>
-
-    <p id="timer"
-    style="font-size:26px;color:#facc15;">
-    Time Left: 15
-    </p>
-
-    <p style="font-size:30px;">
-    ${currentLine}
-    </p>
-
-    <button onclick="startLightningTyping()">
-    Start
-    </button>
-
-    `;
-}
-
-function startLightningTyping(){
-
-    game.innerHTML = `
-
-    <h2>Lightning Mode</h2>
-
-    <p id="timer"
-    style="font-size:26px;color:#facc15;">
-    Time Left: 15
-    </p>
-
-    <input id="lightningInput"
-    placeholder="Type fast">
-
-    <br><br>
-
-    <button onclick="checkLightning()">
-    Submit
-    </button>
-
-    `;
-
-    timer = setInterval(() => {
-
-        timeLeft--;
-
-        document.getElementById("timer")
-        .innerText =
-        "Time Left: " + timeLeft;
-
-        if(timeLeft <= 0){
-
-            clearInterval(timer);
-
-            result.innerHTML =
-            `<span class="wrong">
-            Time's up!
-            </span>
-            <br><br>
-            ${currentLine}`;
-
-            updateScore(false);
-        }
-
-    },1000);
-}
-
-function checkLightning(){
-
-    clearInterval(timer);
-
-    const user =
-    document.getElementById("lightningInput")
-    .value
-    .trim()
-    .toLowerCase();
-
-    if(user === currentLine.toLowerCase()){
-
-        result.innerHTML =
-        `<span class="correct">
-        Correct!
-        </span>`;
-
-        updateScore(true);
-
-    } else {
-
-        result.innerHTML =
-        `<span class="wrong">
-        Wrong!
-        </span>
-        <br><br>
-        ${currentLine}`;
-
-        updateScore(false);
-    }
-}
-
+resetMode();
 </script>
-
 </body>
 </html>
